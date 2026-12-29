@@ -1,0 +1,17 @@
+# Compilación
+.pio
+build/
+# Lo genera PlatformIO a partir de sdkconfig.defaults
+sdkconfig.esp32dev
+sdkconfig.esp32dev.old
+
+# Configuración del editor: lleva rutas de cada ordenador
+.vscode/*
+!.vscode/extensions.json
+
+# Apuntes personales
+docs/
+
+# Sistema y Python
+.DS_Store
+__pycache__/

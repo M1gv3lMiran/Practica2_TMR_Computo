@@ -1,0 +1,8 @@
+# tick de 1 ms
+CONFIG_FREERTOS_HZ=1000
+# el watchdog de tareas avisa pero no reinicia: la reacción la decidimos nosotros
+CONFIG_ESP_TASK_WDT_PANIC=n
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+# todo lo de red en el CORE1, para que el CORE0 quede solo para medir
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_1=y
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU1=y
