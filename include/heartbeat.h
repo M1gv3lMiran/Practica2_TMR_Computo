@@ -30,7 +30,7 @@ void heartbeat_init(void);
 
 //! creo que cuenta la cantidad de reseteos que ha tenido el core1
 //--------------------------------------------------------------------------------------------------------------------
-uint32_t heartbeat_core_reset(void);
+uint32_t heartbeat_core1_resets(void);
 //--------------------------------------------------------------------------------------------------------------------
 
 

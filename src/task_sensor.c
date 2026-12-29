@@ -143,5 +143,6 @@ SYSTEM_TASK(TASK_SENSOR)
 	// detención controlada de las estructuras que ha levantado la tarea
 	ESP_ERROR_CHECK(esp_timer_stop(tmrSample));
 	ESP_ERROR_CHECK(esp_timer_delete(tmrSample));
+	vSemaphoreDelete(semSample);
 	TASK_END();
 }
