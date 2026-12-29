@@ -15,7 +15,7 @@ typedef struct {
     float raw[N_SENSORS]; // da los valores raw de cada termistor para tener una idea de cual falla
     uint8_t sensor_status; //diagnostico de los sensores que hace el checker, en el caso de que fuera 0  estan bien. Otro valor que algo falla
     uint8_t src_core; //esto indica quien ha hecho la ultima medida, 0 en el caso de sea el core0 y 1 en el caso de que sea el relevo
-    uint64_t last_valid_us; //momento en el que llega el ultimo dato valido en us
+    int64_t last_valid_us; //momento en el que llega el ultimo dato valido en us
     // ! no he entendido del todo bien esto lo del n_gap
     uint32_t n_ok, n_gap; // n_ok tramas que llegan perfectas (se usa el dato) y n_gap llega la trama bien pero se perdio alguna antes (se usa el dato)
     uint32_t n_bad_crc, n_bad_mac, n_replay, n_stale; 
