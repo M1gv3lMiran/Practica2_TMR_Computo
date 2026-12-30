@@ -5,10 +5,10 @@
 #include <esp_log.h>
 #include <nvs_flash.h>
 #include <esp_adc/adc_oneshot.h>
+
 #include "wifi_ap.h"
 #include "irq.h"
-
-
+#include "web.h"
 #include "config.h"
 #include "system.h"
 #include "channel.h"
@@ -129,6 +129,7 @@ void app_main(void){
 
             system_task_start_in_core(&sys, &task_irq, TASK_IRQ, "IRQ", TASK_IRQ_STACK_SIZE, &irq_args, 6, CORE_SERVICE);
             wifi_ap_start();
+            web_start();
             
             SWITCH_ST(&sys, NORMAL);
             STATE_END();

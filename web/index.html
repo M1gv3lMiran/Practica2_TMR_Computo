@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>STF · Panel de la práctica 2</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  color-scheme:light;
+  --fondo:#eef2f8; --hoja:#fff; --tinta:#13203b; --suave:#4d5b76; --raya:#d3dbe8;
+  --linea:#1553d1; --ok:#0a7047; --aviso:#ffc21a; --relevo:#b8400a; --mal:#b0142c; --gris:#3a4559;
+  --sale:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--tinta);background:var(--fondo);
+  -webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums}
+::selection{background:var(--linea);color:#fff}
+.ancho{max-width:1080px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left))}
+
+/* Cabecera: toda la franja cambia de color con el estado */
+header{background:var(--gris);color:#fff;transition:background-color .25s ease,color .25s ease;
+  position:sticky;top:0;z-index:1;padding:calc(14px + env(safe-area-inset-top)) 0 14px}
+header .ancho{display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:baseline}
+header .txt{display:contents}
+h1{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}
+#frase{grid-column:1/-1;grid-row:2;margin-top:4px;max-width:52ch;min-height:3em}
+#temp{white-space:nowrap;font-size:1.75rem;font-weight:700;line-height:1;letter-spacing:-.03em}
+header .lado{grid-row:1;grid-column:2;text-align:right}
+#edad{font-size:.875rem}
+[data-e="1"] header{background:var(--ok)}
+[data-e="2"] header,[data-e="3"] header{background:var(--aviso);color:var(--tinta)}
+[data-e="4"] header{background:var(--relevo)}
+[data-e="5"] header{background:var(--mal)}
+
+main{display:grid;gap:40px;padding-top:28px;padding-bottom:48px}
+h2{font-size:1.25rem;line-height:1.3;letter-spacing:-.01em}
+h3{font-size:1rem;margin:24px 0 10px}
+.nota{color:var(--suave);font-size:.9375rem;margin-top:4px;max-width:60ch}
+.datos{min-width:0;transition:opacity .2s ease}
+.sin .datos{opacity:.7} .sin .flujo{animation-play-state:paused}
+
+/* Plano: el recorrido de los datos */
+svg{display:block;width:100%;height:auto;background:var(--hoja);border-radius:14px;margin-top:14px}
+svg text{font-size:12px;fill:var(--suave);text-anchor:middle}
+svg .n{font-size:13.5px;font-weight:700;fill:var(--tinta)}
+.via{fill:none;stroke:var(--raya);stroke-width:9;stroke-linejoin:round;stroke-linecap:round;transition:stroke .25s ease}
+.flujo{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 14;opacity:0;transition:opacity .25s ease;
+  animation:corre .7s linear infinite}
+@keyframes corre{to{stroke-dashoffset:-14.1}}
+.activa .via{stroke:var(--linea)} .activa .flujo{opacity:1}
+#bypass.activa .via{stroke:var(--relevo)}
+.est circle{fill:var(--hoja);stroke:var(--tinta);stroke-width:4;transition:fill .2s ease,stroke .2s ease}
+.est path{stroke:#fff;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity .2s ease}
+.est.mal circle{fill:var(--mal);stroke:var(--mal)} .est.mal path{opacity:1}
+.est.ojo circle{fill:var(--aviso)}
+.est.mal .s{fill:var(--mal);font-weight:700} .est.ojo .s{fill:var(--tinta);font-weight:700}
+
+/* Tablas de datos */
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{padding:10px 0;border-bottom:1px solid var(--raya);text-align:left;vertical-align:baseline}
+th{font-weight:400} th small{display:block;color:var(--suave);font-size:.875rem}
+td{white-space:nowrap;text-align:right;font-weight:700;font-size:1.0625rem;padding-left:16px}
+td span{display:inline-block;padding:0 8px;margin-right:-8px;border-radius:6px;transition:background-color .9s ease}
+td.sube span{background:var(--aviso);transition-duration:0s}
+.malo{color:var(--mal)}
+
+/* Botones */
+button{font:inherit;font-weight:600;line-height:1.25;color:var(--tinta);background:var(--hoja);border:1.5px solid #8b99b3;
+  border-radius:10px;min-height:52px;padding:8px 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .14s var(--sale),background-color .15s ease,border-color .15s ease,color .15s ease}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--linea);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.rejilla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.todo{width:100%;margin-top:10px}
+#limpiar{background:var(--linea);border-color:var(--linea);color:#fff}
+.peligro{border-color:var(--mal);color:var(--mal)}
+.peligro.seguro{background:var(--mal);color:#fff}
+#aviso{min-height:1.5em;margin-top:14px;font-weight:600}
+@media(hover:hover) and (pointer:fine){
+  button:not(:disabled):hover{border-color:var(--tinta)}
+  #limpiar:not(:disabled):hover{background:#0f43ad}
+}
+@media(min-width:860px){
+  header{position:static;padding:28px 0 30px} header .ancho{align-items:end}
+  header .txt{display:block} header .lado{text-align:left}
+  h1{font-size:2.75rem} #temp{font-size:4rem;line-height:1} #edad{font-size:1rem;margin-top:6px} #frase{min-height:0}
+  main{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr;gap:36px 56px;padding-top:36px}
+  .mandos{grid-area:1/2/3/3;align-self:start}
+  .tablas{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+}
+@media(max-width:859px){.tablas{display:grid;gap:36px}}
+@media(prefers-reduced-motion:reduce){.flujo{animation:none} button:active{transform:none}}
+</style>
+</head>
+<body class="sin">
+<header>
+  <div class="ancho">
+    <div class="txt" role="status"><h1 id="estado">Conectando…</h1><p id="frase">Esperando los primeros datos del ESP32.</p></div>
+    <div class="lado"><p id="temp">--,- °C</p><p id="edad">Sin lecturas</p></div>
+  </div>
+</header>
+
+<main class="ancho">
+  <section class="datos">
+      <h2>Recorrido de los datos</h2>
+      <svg id="plano" viewBox="0 0 400 176" role="img" aria-label="Recorrido de los datos">
+        <g id="bypass"><path class="via" d="M46 104 106 44H294L354 104"/><path class="flujo" d="M46 104 106 44H294L354 104"/></g>
+        <g id="normal"><path class="via" d="M46 104H354"/><path class="flujo" d="M46 104H354"/></g>
+        <text x="200" y="28" id="t-relevo">Relevo en espera</text>
+        <g class="est" id="e-sens"><circle cx="46" cy="104" r="13"/><path d="m41 99 10 10m0-10-10 10"/><text class="n" x="46" y="142">Sensores</text><text class="s" x="46" y="159">-</text></g>
+        <g class="est" id="e-c0"><circle cx="149" cy="104" r="13"/><path d="m144 99 10 10m0-10-10 10"/><text class="n" x="149" y="142">CORE0</text><text class="s" x="149" y="159">-</text></g>
+        <g class="est" id="e-can"><circle cx="252" cy="104" r="13"/><path d="m247 99 10 10m0-10-10 10"/><text class="n" x="252" y="142">Canal</text><text class="s" x="252" y="159">-</text></g>
+        <g class="est" id="e-c1"><circle cx="354" cy="104" r="13"/><path d="m349 99 10 10m0-10-10 10"/><text class="n" x="354" y="142">CORE1</text><text class="s" x="354" y="159">-</text></g>
+      </svg>
+    </section>
+
+  <section class="mandos">
+    <h2>Provocar fallos</h2>
+    <p class="nota">Cada botón lanza una interrupción en el ESP32.</p>
+    <h3>Atacar el canal</h3>
+    <div class="rejilla" id="ataques"></div>
+    <button class="todo" id="limpiar" data-code="7">Limpiar el canal</button>
+    <h3>Colgar un núcleo</h3>
+    <div class="rejilla">
+      <button class="peligro" data-code="8">Colgar CORE0</button>
+      <button class="peligro" data-code="9">Colgar CORE1</button>
+    </div>
+    <p class="nota">El CORE0 no vuelve hasta que reinicies la placa. Si cae el CORE1, la placa se reinicia sola a los 3 segundos.</p>
+    <h3>Medidas</h3>
+    <button class="todo" style="margin:0" data-code="10">Poner contadores a cero</button>
+    <p id="aviso" role="status"></p>
+  </section>
+
+  <div class="datos tablas">
+      <section>
+        <h2>Sensores</h2>
+        <table>
+          <tr><th>Termistor 1<small id="d0">-</small></th><td id="r0">-</td></tr>
+          <tr><th>Termistor 2<small id="d1">-</small></th><td id="r1">-</td></tr>
+          <tr><th>Diferencia<small>Máximo: 1,5&nbsp;°C</small></th><td id="dif">-</td></tr>
+          <tr><th>Quién mide</th><td id="quien">-</td></tr>
+        </table>
+      </section>
+      <section>
+        <h2>Tramas recibidas</h2>
+        <table>
+          <tr><th>Correctas</th><td data-c="ok"><span>-</span></td></tr>
+          <tr><th>Con pérdidas antes<small>Aceptadas, pero faltaba alguna</small></th><td data-c="gap"><span>-</span></td></tr>
+          <tr><th>Dañadas<small>Rechazadas por el CRC</small></th><td data-c="crc"><span>-</span></td></tr>
+          <tr><th>Firma falsa<small>Rechazadas por el HMAC</small></th><td data-c="mac"><span>-</span></td></tr>
+          <tr><th>Repetidas<small>Rechazadas por la secuencia</small></th><td data-c="replay"><span>-</span></td></tr>
+          <tr><th>Tarde<small>Rechazadas por la hora</small></th><td data-c="stale"><span>-</span></td></tr>
+        </table>
+        <p class="nota" id="mitm">-</p>
+      </section>
+    </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// El orden es el mismo que el del enum de config.h
+const ESTADOS = [
+  ['Arrancando', 'El sistema se está preparando.'],
+  ['Todo en orden', 'El CORE0 mide y el CORE1 recibe los datos.'],
+  ['Los sensores fallan', 'Un termistor falla o los dos no coinciden.'],
+  ['Canal atacado', 'Llegan tramas malas entre los dos núcleos.'],
+  ['CORE0 caído', 'El CORE1 ha tomado el relevo y lee los termistores.'],
+  ['Parada segura', 'No hay ningún dato fiable. No uses esta temperatura.']
+];
+// El orden es el mismo que el de mitm_mode_t en mitm.h
+const ATAQUES = ['Limpio', 'Corromper', 'Tirar', 'Retrasar', 'Repetir', 'Falsificar con CRC', 'Falsificar sin CRC'];
+const EN_PLANO = ['Limpio', 'Corrompiendo', 'Tirando', 'Retrasando', 'Repitiendo', 'Falsificando', 'Falsificando'];
+
+$('ataques').innerHTML = ATAQUES.map((n, i) => i ? `<button data-code="${i}" aria-pressed="false">${n}</button>` : '').join('');
+const botones = [...document.querySelectorAll('button')];
+
+const grados = n => n.toFixed(1).replace('.', ',') + ' °C';
+const pon = (el, texto) => { if (el.textContent !== texto) el.textContent = texto; };  // solo escribe si cambia
+function estacion(id, clase, texto) {
+  $(id).setAttribute('class', 'est ' + clase);
+  pon($(id).querySelector('.s'), texto);
+}
+
+let antes = null, fallos = 0, conectado = false;
+
+function pintar(s) {
+  const [titulo, frase] = ESTADOS[s.state] || ['Estado ' + s.state, ''];
+  const relevo = s.src_core === 1, caido = !s.alive[0], hayDato = s.ok + s.gap > 0;
+  document.body.dataset.e = s.state;
+  pon($('estado'), titulo);
+  pon($('frase'), frase);
+  pon($('temp'), hayDato ? grados(s.temp) : '--,- °C');
+  pon($('edad'), !hayDato ? 'Sin lecturas' : s.age_ms < 2000 ? 'Lectura actual' : `Última buena hace ${Math.round(s.age_ms / 1000)} s`);
+
+  // Plano
+  $('normal').setAttribute('class', relevo || caido ? '' : 'activa');
+  $('bypass').setAttribute('class', relevo ? 'activa' : '');
+  pon($('t-relevo'), relevo ? 'Relevo en marcha' : 'Relevo en espera');
+  const sens = s.sensor_status, dosMal = (sens & 3) === 3;
+  estacion('e-sens', dosMal ? 'mal' : sens ? 'ojo' : '', dosMal ? 'Fallan los dos' : sens & 3 ? 'Falla uno' : sens ? 'No coinciden' : 'Bien');
+  estacion('e-c0', caido ? 'mal' : '', caido ? 'Caído' : 'Late');
+  estacion('e-can', s.mitm ? 'ojo' : '', EN_PLANO[s.mitm] || '-');
+  estacion('e-c1', s.alive[1] ? '' : 'mal', s.alive[1] ? 'Late' : 'Caído');
+  const resumen = `${titulo}. Mide el CORE${s.src_core}. Canal: ${EN_PLANO[s.mitm]}.`;
+  if ($('plano').getAttribute('aria-label') !== resumen) $('plano').setAttribute('aria-label', resumen);
+
+  // Sensores
+  [0, 1].forEach(k => {
+    const malo = sens & (1 << k);
+    pon($('r' + k), hayDato ? grados(s.raw[k]) : '-');
+    $('r' + k).className = malo ? 'malo' : '';
+    pon($('d' + k), malo ? 'Valor no creíble' : 'Valor creíble');
+  });
+  pon($('dif'), hayDato ? grados(Math.abs(s.raw[0] - s.raw[1])) : '-');
+  $('dif').className = sens & 4 ? 'malo' : '';
+  pon($('quien'), relevo ? 'CORE1, relevo' : 'CORE0');
+
+  // Contadores: se iluminan un momento cuando suben los de error
+  document.querySelectorAll('[data-c]').forEach(td => {
+    const c = td.dataset.c;
+    pon(td.firstElementChild, s[c].toLocaleString('es'));
+    td.classList.toggle('sube', !!antes && c !== 'ok' && s[c] > antes[c]);
+  });
+  pon($('mitm'), `El atacante ha alterado ${s.altered} y ha tirado ${s.dropped}.`);
+
+  botones.forEach(b => {
+    const n = +b.dataset.code;
+    if (n < 7) b.setAttribute('aria-pressed', n === s.mitm);
+    if (n === 8) b.disabled = caido;   // no se puede colgar dos veces
+  });
+  antes = s;
+}
+
+function conexion(ok) {
+  if (ok === conectado) return;
+  conectado = ok;
+  document.body.classList.toggle('sin', !ok);
+  botones.forEach(b => b.disabled = !ok);
+  if (ok) return pon($('aviso'), '');
+  antes = null;
+  delete document.body.dataset.e;
+  if ($('edad').textContent !== 'Sin lecturas') pon($('edad'), 'Dato antiguo');
+  pon($('estado'), 'El CORE1 no responde');
+  pon($('frase'), 'Si lo has colgado, la placa se reinicia sola. Comprueba que sigues en la red STF-ESP32.');
+}
+
+// fetch con límite de tiempo, para no quedarse esperando si la placa se cuelga
+async function pedir(ruta, opciones) {
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 1500);
+  try {
+    const r = await fetch(ruta, { ...opciones, signal: corte.signal });
+    if (!r.ok) throw new Error(r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
+
+async function ciclo() {
+  if (!document.hidden) {
+    try {
+      const s = JSON.parse(await pedir('/api/status'));
+      fallos = 0;
+      conexion(true);
+      pintar(s);
+    } catch (e) { if (++fallos === 3) { conectado = true; conexion(false); } }
+  }
+  setTimeout(ciclo, 500);   // la siguiente petición sale cuando ha terminado esta
+}
+
+async function enviar(b) {
+  const n = +b.dataset.code;
+  try {
+    await pedir('/api/irq', { method: 'POST', body: JSON.stringify({ code: n }) });
+    pon($('aviso'), n < 7 ? `Ataque en marcha: ${ATAQUES[n]}.` : n === 7 ? 'Canal limpio.' : n === 10 ? 'Contadores a cero.' : `CORE${n - 8} colgado.`);
+  } catch (e) { pon($('aviso'), 'No se ha podido enviar. Comprueba la conexión y prueba otra vez.'); }
+}
+
+botones.forEach(b => {
+  const texto = b.textContent;
+  let espera;
+  const normal = () => { clearTimeout(espera); b.classList.remove('seguro'); b.textContent = texto; };
+  b.disabled = true;
+  b.onclick = () => {
+    // Colgar un núcleo pide una segunda pulsación
+    if (b.classList.contains('peligro') && !b.classList.contains('seguro')) {
+      b.classList.add('seguro');
+      b.textContent = 'Pulsa otra vez';
+      espera = setTimeout(normal, 3000);
+      return;
+    }
+    normal();
+    enviar(b);
+  };
+});
+ciclo();
+</script>
+</body>
+</html>
