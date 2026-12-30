@@ -123,7 +123,7 @@ typedef struct{
 #define TASK_MITM_STACK_SIZE    4096
 #define TASK_MITM_TIMEOUT_MS    2000
 
-// ! creo que este typedef se podria eliminar
+
 SYSTEM_TASK(TASK_MONITOR);
 #define TASK_MONITOR_STACK_SIZE 3072
 #define TASK_MONITOR_TIMEOUT_MS 1000
@@ -150,6 +150,8 @@ typedef struct{
     // hace el trabajo de verdad: activar un modo del MITM, colgar un núcleo o poner los contadores a cero.
     QueueHandle_t *irq_q;
 }task_irq_args_t;
+#define TASK_IRQ_STACK_SIZE 4096
+#define TASK_IRQ_TIMEOUT_MS 1000
 
 SYSTEM_TASK(TASK_HEARTBEAT);             // sin struct de argumentos: no usa ninguno
 #define TASK_HEARTBEAT_STACK_SIZE 3072
