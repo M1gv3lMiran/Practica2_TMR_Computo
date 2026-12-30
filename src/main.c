@@ -6,6 +6,8 @@
 #include <nvs_flash.h>
 #include <esp_adc/adc_oneshot.h>
 #include "wifi_ap.h"
+#include "irq.h"
+
 
 #include "config.h"
 #include "system.h"
@@ -44,8 +46,10 @@ void app_main(void){
     QueueHandle_t q_c0 = xQueueCreate(8,sizeof(frame_t)); // Tueberia: checker -> MITM
     QueueHandle_t q_c1 = xQueueCreate(8,sizeof(frame_t)); // Tueberia: MITM -> supervisor
     QueueHandle_t q_sensor_bk = xQueueCreate(4,sizeof(sample_t)); // Tueberia: (relevo) sensor -> checker
+    QueueHandle_t q_irq = xQueueCreate(8,sizeof(irq_evt_t));
+    // Tuberia: ISR -> task_irq
     // ASSERT para verificar que todas las colas se han creado bien
-    configASSERT(q_sensor && q_c0 && q_c1 && q_sensor_bk);
+    configASSERT(q_sensor && q_c0 && q_c1 && q_sensor_bk && q_irq);
     //--------------------------------------------------------------------------------------------------------------------
 
     // Creacion del adc compartido para las dos copias de los sensores que actuan cuando
@@ -78,12 +82,15 @@ void app_main(void){
     task_sensor_args_t     sensor_bk_args  = { .out = &q_sensor_bk, .adc = &adc, .adc_mutex = &adc_mutex };
     task_checker_args_t    checker_bk_args = { .in  = &q_sensor_bk, .out = &q_c1 };   
     task_supervisor_args_t supervisor_args = { .in  = &q_c1, .sensor_bk  = &sensor_bk_args, .checker_bk = &checker_bk_args };
+    task_irq_args_t irq_args = { .irq_q = &q_irq };
+
     //--------------------------------------------------------------------------------------------------------------------
 
     // Aqui declaramos el manejador de estados de la maquina de estados
     //--------------------------------------------------------------------------------------------------------------------
     system_task_t task_sensor = {0}, task_checker = {0}, task_mitm = {0};
     system_task_t task_supervisor = {0}, task_hb0 = {0}, task_hb1 = {0};
+    system_task_t task_irq = {0};
 
     STATE_MACHINE(sys){
 
@@ -120,6 +127,7 @@ void app_main(void){
             system_task_start_in_core(&sys, &task_sensor, TASK_SENSOR, "SENSOR",
                                       TASK_SENSOR_STACK_SIZE, &sensor_args, 5, CORE_MEASURE);
 
+            system_task_start_in_core(&sys, &task_irq, TASK_IRQ, "IRQ", TASK_IRQ_STACK_SIZE, &irq_args, 6, CORE_SERVICE);
             wifi_ap_start();
             
             SWITCH_ST(&sys, NORMAL);
