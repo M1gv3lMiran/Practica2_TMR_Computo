@@ -5,6 +5,7 @@
 #include <esp_log.h>
 #include <nvs_flash.h>
 #include <esp_adc/adc_oneshot.h>
+#include "wifi_ap.h"
 
 #include "config.h"
 #include "system.h"
@@ -119,8 +120,8 @@ void app_main(void){
             system_task_start_in_core(&sys, &task_sensor, TASK_SENSOR, "SENSOR",
                                       TASK_SENSOR_STACK_SIZE, &sensor_args, 5, CORE_MEASURE);
 
-            // Pasos 9–12: aquí se añadirán WiFi, IRQ, web y monitor
-
+            wifi_ap_start();
+            
             SWITCH_ST(&sys, NORMAL);
             STATE_END();
         }
